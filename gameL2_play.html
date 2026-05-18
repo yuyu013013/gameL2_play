@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ㄅㄆㄇ躲在哪裡呢 L2</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght=700&family=Noto+Sans+TC:wght=500;700&display=swap">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        /* 讓整個網頁高度鎖定在 100vh 滿版，全面禁止網頁上下滾動滾條 */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* 強制全滿版 */
+            background-color: #fffef5;
+            font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body { 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.6s ease; 
+        }
+
+        /* 主容器 */
+        .container {
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            max-height: 100%;
+            padding: 10px 16px;
+            box-sizing: border-box;
+            position: relative; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 上一關按鈕 */
+        .back-btn {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            background: linear-gradient(135deg, #ffffff 0%, #f3f4f6 100%);
+            border: 2px solid #fbbf24;
+            border-radius: 12px;
+            padding: 4px 10px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #78350f;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #fbbf24, 0 4px 6px rgba(0,0,0,0.05);
+            display: none; 
+            transition: all 0.1s ease;
+            -webkit-tap-highlight-color: transparent;
+            z-index: 10;
+        }
+        .back-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 0px 0 #fbbf24, 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* 🔊 靜音/開音效按鈕 */
+        .mute-btn {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            background: linear-gradient(135deg, #ffffff 0%, #f3f4f6 100%);
+            border: 2px solid #fbbf24;
+            border-radius: 12px;
+            padding: 4px 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #fbbf24, 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.1s ease;
+            -webkit-tap-highlight-color: transparent;
+            z-index: 10;
+        }
+        .mute-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 0px 0 #fbbf24, 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* 🎀 特製「乾淨簡約」奶油粉紅圓角框 */
+        .title-text { 
+            font-size: clamp(1.1rem, 4.8vw, 1.25rem);
+            color: #851c45; 
+            margin-top: 40px; 
+            margin-bottom: 10px;
+            font-weight: 700; 
+            line-height: 1.4; 
+            background: #fff0f3; 
+            border: 3px solid #fbcfe8; 
+            border-radius: 24px; 
+            padding: 8px 24px;
+            box-shadow: 0 8px 20px rgba(244, 63, 94, 0.06); 
+            height: 3.2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 92%; 
+            box-sizing: border-box;
+            flex-shrink: 0;
+            position: relative; 
+        }
+
+        /* 封面圖片特製區塊 */
+        .start-pic-box {
+            width: 100%;
+            max-width: 360px;
+            aspect-ratio: 4 / 3;
+            margin: auto 0;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 6px solid #ffffff;
+            background-color: #ffffff;
+            box-shadow: 0 10px 24px rgba(120, 53, 15, 0.08);
+        }
+        .start-pic-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        /* 遊戲中圖片區塊 */
+        .pic-box {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            aspect-ratio: 4 / 3; 
+            margin: 0 auto 5px auto; 
+            border-radius: 24px;
+            overflow: hidden;
+            border: 6px solid #ffffff; 
+            background-color: #ffffff; 
+            box-shadow: 0 8px 20px rgba(120, 53, 15, 0.06);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            flex-shrink: 1; 
+        }
+        .pic-box img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            display: block; 
+        }
+
+        @keyframes imageBounce {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.04); }
+            50% { transform: scale(0.98); }
+            70% { transform: scale(1.01); }
+            100% { transform: scale(1); }
+        }
+        .success-bounce {
+            animation: imageBounce 0.6s ease-in-out;
+        }
+
+        .marker {
+            position: absolute;
+            width: 14%; 
+            aspect-ratio: 1 / 1;
+            border: 4px solid #ef4444; 
+            border-radius: 50%;
+            box-shadow: 0 0px 0 3px rgba(255, 255, 255, 0.8), inset 0 0 12px rgba(239, 68, 68, 0.3);
+            transform: translate(-50%, -50%) scale(0); 
+            opacity: 0;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.5), opacity 0.3s;
+            pointer-events: none; 
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8), 0 0 0 3px rgba(255, 255, 255, 0.8); }
+            70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0), 0 0 0 3px rgba(255, 255, 255, 0.8); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0), 0 0 0 3px rgba(255, 255, 255, 0.8); }
+        }
+        .marker.active {
+            transform: translate(-50%, -50%) scale(1); 
+            opacity: 1;
+            animation: pulse-ring 1.8s infinite; 
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 按鈕群組 */
+        .btn-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); 
+            justify-content: center;
+            gap: 10px; 
+            margin: 5px 0;
+            padding: 0;
+            width: 100%;
+            animation: fadeInUp 0.4s cubic-bezier(0.165, 0.84, 0.44, 1) both;
+            flex-shrink: 0;
+        }
+        
+        /* 調整按鈕形狀為扁圓矩形 */
+        .my-btn {
+            background: linear-gradient(135deg, #ffffff 0%, #fffdf4 100%);
+            border: 3px solid #fde68a;
+            border-radius: 18px;
+            font-size: clamp(1.8rem, 7.5vw, 2.2rem);
+            font-weight: 700;
+            color: #78350f;
+            width: 100%;
+            height: 65px; 
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .my-btn.is-correct {
+            border-color: #fbbf24;
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.6), 0 4px 0 #d97706;
+            transform: scale(1.03);
+        }
+
+        .my-btn.is-wrong {
+            border-color: #cbd5e1;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: #94a3b8;
+            box-shadow: 0 4px 0 #94a3b8;
+        }
+        
+        .my-btn.disabled {
+            pointer-events: none;
+        }
+
+        .start-play-btn {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            border: none;
+            border-radius: 20px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: white;
+            padding: 12px 35px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #d97706, 0 8px 15px rgba(217, 119, 6, 0.3);
+            margin-bottom: 40px; 
+            transition: all 0.1s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .start-play-btn:active { transform: translateY(5px); box-shadow: 0 0px 0 #d97706; }
+
+        .next-btn, .replay-btn, .finish-game-btn {
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            padding: 10px 30px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.1s;
+            -webkit-tap-highlight-color: transparent;
+            display: inline-block; 
+        }
+        .next-btn { background: #60a5fa; box-shadow: 0 4px 0 #2563eb; }
+        .next-btn:active { transform: translateY(4px); box-shadow: 0 0px 0 #2563eb; }
+        .replay-btn { background: #34d399; box-shadow: 0 4px 0 #059669; }
+        .replay-btn:active { transform: translateY(4px); box-shadow: 0 0px 0 #059669; }
+        .finish-game-btn { background: #ec4899; box-shadow: 0 4px 0 #be185d; }
+        .finish-game-btn:active { transform: translateY(4px); box-shadow: 0 0px 0 #be185d; }
+
+        /* 結算回饋字框 */
+        .star-box { 
+            display: none; 
+            width: 100%;
+            background: rgba(255,255,255,0.9);
+            padding: 12px;
+            border-radius: 20px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.02);
+            box-sizing: border-box;
+            text-align: center; 
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+        
+        .star-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            font-size: clamp(1.2rem, 5.5vw, 1.6rem); 
+            color: #fbbf24;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 4px rgba(251, 191, 36, 0.3);
+        }
+
+        .summary-box {
+            background: white;
+            border-radius: 24px;
+            padding: 20px 10px;
+            box-shadow: 0 10px 25px rgba(120, 53, 15, 0.1);
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+        }
+        .summary-title {
+            font-size: 1.35rem;
+            font-weight: bold;
+            color: #be185d;
+            margin-bottom: 10px;
+        }
+        
+        .summary-stars {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2px;
+            font-size: clamp(1.2rem, 5.5vw, 1.7rem);
+            margin: 12px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <button class="back-btn" id="back-level-btn" onclick="goPrevLevel()">⬅ 上一關</button>
+        <button class="mute-btn" id="mute-toggle-btn" onclick="toggleMute()">🔊</button>
+
+        <div class="title-text" id="status-text">✨ ㄅㄆㄇ躲在哪裡呢 L2 ✨</div>
+
+        <div id="start-screen" style="display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100%; width: 100%;">
+            <div class="start-pic-box">
+                <img id="cover-img" src="L2_00.png" alt="Cover Photo">
+            </div>
+            <button class="start-play-btn" onclick="startGame()">點我開始遊戲! GO 🌟</button>
+        </div>
+
+        <div id="game-stage" style="display: none; width: 100%; flex-direction: column; align-items: center; flex-grow: 1;">
+            <div class="pic-box" id="pic-box-container">
+                <img id="animal-img" src="L2_11.png" alt="Animal">
+            </div>
+            
+            <div class="btn-group" id="part1"></div>
+            <div class="btn-group" id="part2" style="display: none;"></div>
+            
+            <div class="star-box" id="win-star"></div>
+            
+            <div id="final-summary-box" class="summary-box" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 1; 
+        let isTransitioning = false; 
+        let isMuted = false; 
+        
+        // ✨ 乾淨無瑕、絕對沒有國字的純注音池
+        const allSymbols = ["ㄅ","ㄆ","ㄇ","ㄈ","ㄉ","ㄊ","ㄋ","ㄌ","ㄍ","ㄎ","ㄏ","ㄐ","ㄑ","ㄒ","ㄓ","ㄔ","ㄕ","ㄖ","ㄗ","ㄘ","ㄙ","ㄚ","ㄛ","ㄜ","ㄝ","ㄞ","ㄟ","ㄠ","ㄡ","ㄢ","ㄣ","ㄤ","ㄥ","ㄦ","ㄧ","ㄨ","ㄩ"];
+
+        let currentAudio = null;
+        let soundWrong = new Audio('wrong.mp3');
+        
+        // 🎵 背景音樂
+        let bgm = new Audio('bgm2.mp3');
+        bgm.loop = true;
+        bgm.volume = 0.3; 
+
+        const animalCursors = [
+            `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' style='font-size:24px'><text y='24'>🦎</text></svg>") 0 0, pointer`, 
+            `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' style='font-size:24px'><text y='24'>🐞</text></svg>") 0 0, pointer`, 
+            `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' style='font-size:24px'><text y='24'>🐍</text></svg>") 0 0, pointer`, 
+            `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' style='font-size:24px'><text y='24'>🐓</text></svg>") 0 0, pointer`, 
+            `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' style='font-size:24px'><text y='24'>🦔</text></svg>") 0 0, pointer`, 
+            `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' style='font-size:24px'><text y='24'>🦁</text></svg>") 0 0, pointer`  
+        ];
+
+        const levelSettings = {
+            1: {
+                correctSymbol: "ㄍ", correctCount: 4,
+                markers: [ { top: "27%", left: "40%" }, { top: "32%", left: "66%" }, { top: "48%", left: "77%" }, { top: "77%", left: "63%" } ], 
+                bgColor: "#EBF3FF", 
+                text1: "小朋友，<br>是誰躲在蜥蜴的身上呢?",
+                starCount: 1, starLabel: "太棒了！收集到一顆星星囉！"
+            },
+            2: {
+                correctSymbol: "ㄎ", correctCount: 3,
+                markers: [ { top: "40%", left: "50%" }, { top: "36%", left: "27%" }, { top: "72%", left: "49%" } ], 
+                bgColor: "#ECFDF5", 
+                text1: "小朋友，<br>是誰躲在瓢蟲的身上呢?",
+                starCount: 2, starLabel: "太棒了！現在總共有兩顆星星囉！"
+            },
+            3: {
+                correctSymbol: "ㄏ", correctCount: 5,
+                markers: [ { top: "34%", left: "56%" }, { top: "41%", left: "44%" }, { top: "47%", left: "45%" }, { top: "61%", left: "42%" }, { top: "73%", left: "42%" } ], 
+                bgColor: "#FFF7ED", 
+                text1: "小朋友，<br>是誰躲在花園鰻的身上呢?",
+                starCount: 3, starLabel: "太厲害了！你已經集了三顆星星囉！繼續加油!🎉"
+            },
+            4: {
+                correctSymbol: "ㄐ", correctCount: 3,
+                markers: [ { top: "41%", left: "54%" }, { top: "46%", left: "52%" }, { top: "60%", left: "59%" } ], 
+                bgColor: "#FAEDFF", 
+                text1: "小朋友，<br>是誰躲在公雞的身上呢?",
+                starCount: 4, starLabel: "超級棒的耶！你成功拿到了四顆無敵星星囉！👑"
+            },
+            5: {
+                correctSymbol: "ㄑ", correctCount: 7,
+                markers: [ { top: "41%", left: "31%" }, { top: "30%", left: "45%" }, { top: "38%", left: "61%" }, { top: "52%", left: "54%" }, { top: "37%", left: "76%" }, { top: "54%", left: "70%" }, { top: "61%", left: "19%" } ], 
+                bgColor: "#FFF1F2", 
+                text1: "小朋友，<br>是誰躲在刺蝟的身上呢?",
+                starCount: 5, starLabel: "🎉 你集滿了五顆星星!我們繼續往下一關挑戰唷!!!👑"
+            },
+            6: {
+                correctSymbol: "ㄒ", correctCount: 3,
+                markers: [ { top: "51%", left: "27%" }, { top: "45%", left: "72%" }, { top: "30%", left: "91%" } ], 
+                bgColor: "#FFFBEB", 
+                text1: "小朋友，<br>是誰躲在獅子的身上呢?",
+                starCount: 6, starLabel: "太神奇了！你已經順利拿到六顆無敵星星囉！🌟"
+            }
+        };
+
+        function tryLoadImage(imgElement, baseName) {
+            const extensions = ['.png', '.jpg', '.jpeg', '.PNG', '.JPG'];
+            let extIndex = 0;
+            imgElement.onerror = function() {
+                extIndex++;
+                if (extIndex < extensions.length) {
+                    this.src = baseName + extensions[extIndex];
+                } else {
+                    this.src = `https://placehold.co/400x300?text=${baseName}+Missing`;
+                    this.onerror = null; 
+                }
+            };
+            imgElement.src = baseName + extensions[0];
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const btn = document.getElementById('mute-toggle-btn');
+            if (isMuted) {
+                btn.innerText = "🔇";
+                bgm.pause(); 
+                stopAndResetAudio(); 
+            } else {
+                btn.innerText = "🔊";
+                if (document.getElementById('game-stage').style.display === 'flex' && document.getElementById('final-summary-box').style.display === 'none') {
+                    bgm.play().catch(e => console.log("BGM wait"));
+                }
+                if (document.getElementById('game-stage').style.display === 'flex') {
+                    playCurrentStageAudio();
+                }
+            }
+        }
+
+        function stopAndResetAudio() {
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+                currentAudio = null;
+            }
+        }
+
+        function playAudioSafely(src) {
+            stopAndResetAudio();
+            if (isMuted) return; 
+            // 🚀 重點：這裡全面自動加上 .mp3，讓網頁找得到檔案！
+            currentAudio = new Audio(src + '.mp3');
+            currentAudio.play().catch(e => console.log("Audio waiting"));
+        }
+
+        function playCurrentStageAudio() {
+            const part1Visible = document.getElementById('part1').style.display === 'grid';
+            const part2Visible = document.getElementById('part2').style.display === 'grid';
+            const winStarVisible = document.getElementById('win-star').style.display === 'block';
+
+            if (part1Visible) {
+                playAudioSafely(`L2_qa${currentLevel}`);
+            } else if (part2Visible) {
+                playAudioSafely(`L2_qa${currentLevel}-1`);
+            } else if (winStarVisible) {
+                playAudioSafely(`L2_qa${currentLevel}-2`);
+            }
+        }
+
+        function generateSymbolChoices(correctSymbol) {
+            let choices = [correctSymbol];
+            let pool = allSymbols.filter(s => s !== correctSymbol);
+            while (choices.length < 4) {
+                let rand = Math.floor(Math.random() * pool.length);
+                choices.push(pool.splice(rand, 1)[0]);
+            }
+            return choices.sort(() => Math.random() - 0.5);
+        }
+
+        function generateNumberChoices(correctCount) {
+            let choices = [correctCount];
+            let numPool = [1, 2, 3, 4, 5, 6, 7].filter(n => n !== correctCount);
+            while (choices.length < 4) {
+                let rand = Math.floor(Math.random() * numPool.length);
+                choices.push(numPool.splice(rand, 1)[0]);
+            }
+            return choices.sort(() => Math.random() - 0.5);
+        }
+
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-stage').style.display = 'flex';
+            
+            if (!isMuted) {
+                bgm.play().catch(e => console.log("BGM playback constraint"));
+            }
+            
+            loadLevel(1);
+        }
+
+        function goPrevLevel() {
+            if (isTransitioning) return;
+            if (currentLevel > 1) {
+                document.getElementById('pic-box-container').style.display = 'block';
+                document.getElementById('final-summary-box').style.display = 'none';
+                loadLevel(currentLevel - 1);
+            }
+        }
+
+        function triggerImageBounce() {
+            const picBox = document.getElementById('pic-box-container');
+            picBox.classList.remove('success-bounce');
+            void picBox.offsetWidth; 
+            picBox.classList.add('success-bounce');
+        }
+
+        function applyAnimalCursor(lvl) {
+            setTimeout(() => {
+                const styleValue = animalCursors[lvl - 1];
+                const buttons = document.querySelectorAll('.my-btn');
+                buttons.forEach(btn => {
+                    btn.style.cursor = styleValue;
+                });
+            }, 50); 
+        }
+
+        function loadLevel(lvl) {
+            currentLevel = lvl;
+            isTransitioning = false; 
+            const config = levelSettings[lvl];
+            
+            document.body.style.backgroundColor = config.bgColor;
+            
+            const backBtn = document.getElementById('back-level-btn');
+            backBtn.style.display = (lvl > 1) ? 'block' : 'none';
+            
+            const img = document.getElementById('animal-img');
+            tryLoadImage(img, `L2_${lvl}${lvl}`);
+
+            const container = document.getElementById('pic-box-container');
+            container.querySelectorAll('.marker').forEach(m => m.remove());
+
+            const part1Box = document.getElementById('part1');
+            part1Box.innerHTML = generateSymbolChoices(config.correctSymbol).map(sym => 
+                `<button class="my-btn" onclick="goPart2(this, '${sym}')">${sym}</button>`
+            ).join('');
+            part1Box.style.display = 'grid';
+
+            const part2Box = document.getElementById('part2');
+            part2Box.style.display = 'none';
+            part2Box.innerHTML = generateNumberChoices(config.correctCount).map(num => 
+                `<button class="my-btn" onclick="goWin(this, ${num})">${num}</button>`
+            ).join('');
+
+            document.getElementById('win-star').style.display = 'none';
+            document.getElementById('final-summary-box').style.display = 'none';
+            document.getElementById('status-text').innerHTML = config.text1; 
+
+            applyAnimalCursor(lvl);
+            playAudioSafely(`L2_qa${lvl}`);
+        }
+
+        function goPart2(btnElement, ans) {
+            if (isTransitioning || btnElement.classList.contains('is-wrong')) return; 
+            const config = levelSettings[currentLevel];
+            
+            if (ans === config.correctSymbol) {
+                isTransitioning = true; 
+                btnElement.classList.add('is-correct');
+                document.querySelectorAll('#part1 .my-btn').forEach(b => b.classList.add('disabled'));
+
+                triggerImageBounce();
+                confetti({ particleCount: 35, angle: 60, spread: 55, origin: { x: 0, y: 0.8 } });
+                confetti({ particleCount: 35, angle: 120, spread: 55, origin: { x: 1, y: 0.8 } });
+
+                stopAndResetAudio();
+
+                setTimeout(() => {
+                    document.getElementById('status-text').innerHTML = `沒錯！<br>請問總共出現幾個「${config.correctSymbol}」呢？`;
+                    document.getElementById('part1').style.display = 'none';
+                    
+                    const part2Box = document.getElementById('part2');
+                    part2Box.style.display = 'grid';
+                    
+                    applyAnimalCursor(currentLevel);
+                    playAudioSafely(`L2_qa${currentLevel}-1`);
+                    isTransitioning = false;
+                }, 600);
+            } else {
+                isTransitioning = true;
+                btnElement.classList.add('is-wrong');
+                soundWrong.play().catch(e=>{});
+                setTimeout(() => {
+                    btnElement.classList.remove('is-wrong');
+                    isTransitioning = false;
+                }, 1500);
+            }
+        }
+
+        function goWin(btnElement, num) {
+            if (isTransitioning || btnElement.classList.contains('is-wrong')) return;
+            const config = levelSettings[currentLevel];
+            
+            if (num === config.correctCount) {
+                isTransitioning = true;
+                btnElement.classList.add('is-correct');
+                document.querySelectorAll('#part2 .my-btn').forEach(b => b.classList.add('disabled'));
+
+                triggerImageBounce();
+
+                const container = document.getElementById('pic-box-container');
+                config.markers.forEach(pos => {
+                    const markerDiv = document.createElement('div');
+                    markerDiv.className = 'marker';
+                    markerDiv.style.top = pos.top;
+                    markerDiv.style.left = pos.left;
+                    container.appendChild(markerDiv);
+                    setTimeout(() => { markerDiv.classList.add('active'); }, 10);
+                });
+
+                let duration = 1.6 * 1000;
+                let end = Date.now() + duration;
+                (function frame() {
+                    confetti({ particleCount: 5, angle: 60, spread: 60, origin: { x: 0, y: 0.75 } });
+                    confetti({ particleCount: 5, angle: 120, spread: 60, origin: { x: 1, y: 0.75 } });
+                    if (Date.now() < end) { requestAnimationFrame(frame); }
+                }());
+
+                playAudioSafely(`L2_qa${currentLevel}-2`);
+
+                setTimeout(() => {
+                    document.getElementById('status-text').innerHTML = "🎉 恭喜過關 🎉";
+                    document.getElementById('part2').style.display = 'none';
+                    
+                    let starHtml = "";
+                    for(let i=0; i<config.starCount; i++){ starHtml += `<span>⭐</span>`; }
+
+                    const hasNextLevel = levelSettings[currentLevel + 1] ? true : false;
+                    let nextActionHtml = hasNextLevel 
+                        ? `<button class="next-btn" onclick="loadLevel(${currentLevel + 1})">前進下一關 ➔</button>`
+                        : `<button class="finish-game-btn" onclick="showFinalSummary()">完成 L2 遊戲 ➔</button>`;
+
+                    const winStarBox = document.getElementById('win-star');
+                    winStarBox.innerHTML = `
+                        <div class="star-row">${starHtml}</div>
+                        <div style='font-size:1.1rem; color:#78350f; font-weight:bold; margin-bottom:8px; text-align:center;'>${config.starLabel}</div>
+                        ${nextActionHtml}
+                    `;
+                    winStarBox.style.display = 'block';
+                    isTransitioning = false;
+                }, 600);
+            } else {
+                isTransitioning = true;
+                btnElement.classList.add('is-wrong');
+                soundWrong.play().catch(e=>{});
+                setTimeout(() => {
+                    btnElement.classList.remove('is-wrong');
+                    isTransitioning = false;
+                }, 1500);
+            }
+        }
+
+        function showFinalSummary() {
+            stopAndResetAudio();
+            bgm.pause(); 
+            
+            document.getElementById('pic-box-container').style.display = 'none';
+            document.getElementById('win-star').style.display = 'none';
+            document.getElementById('status-text').innerHTML = "✨ 萬歲！完成挑戰 ✨";
+            
+            let soundWin = new Audio('win.mp3');
+            soundWin.play().catch(e=>{});
+
+            let end = Date.now() + (3.0 * 1000);
+            (function loop() {
+                confetti({ particleCount: 6, angle: 60, spread: 70, origin: { x: 0, y: 0.6 } });
+                confetti({ particleCount: 6, angle: 120, spread: 70, origin: { x: 1, y: 0.6 } });
+                if (Date.now() < end) { requestAnimationFrame(loop); }
+            }());
+
+            const summaryBox = document.getElementById('final-summary-box');
+            summaryBox.innerHTML = `
+                <div class="summary-title">🎉 恭喜完成 L2 的找找遊戲 🎉</div>
+                <div style="font-size: 1.1rem; color: #78350f; font-weight: bold; line-height: 1.5; text-align:center;">
+                    小朋友太棒了！<br>你成功找出了 L2 所有躲起來的注音符號！
+                </div>
+                <div class="summary-stars">
+                    <span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span>
+                </div>
+                <div style="font-size: 1.05rem; color: #db2777; font-weight: bold; margin-bottom: 15px; text-align:center;">
+                    👑 獲得「L2 注音小達人」滿分榮譽勳章！
+                </div>
+                <button class="replay-btn" onclick="resetGame()">再玩一次 🔄</button>
+            `;
+            summaryBox.style.display = 'block';
+        }
+
+        function resetGame() {
+            stopAndResetAudio();
+            bgm.currentTime = 0; 
+            
+            document.body.style.backgroundColor = "#fffef5"; 
+            document.getElementById('game-stage').style.display = 'none';
+            document.getElementById('pic-box-container').style.display = 'block';
+            document.getElementById('final-summary-box').style.display = 'none';
+            document.getElementById('start-screen').style.display = 'flex';
+            document.getElementById('status-text').innerHTML = "✨ ㄅㄆㄇ躲在哪裡呢 L2 ✨";
+            document.getElementById('back-level-btn').style.display = 'none';
+            location.reload(); 
+        }
+
+        window.onload = function() {
+            const coverImg = document.getElementById('cover-img');
+            tryLoadImage(coverImg, 'L2_00');
+        }
+    </script>
+</body>
+</html>
